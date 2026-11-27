@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAC-MAN — Ghost AI Pathfinding</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👾</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+
+        <!-- ========= MAIN MENU ========= -->
+        <div id="main-menu" class="screen active">
+            <div class="menu-content">
+                <div class="logo-area">
+                    <h1 class="game-title">PAC-MAN</h1>
+                    <p class="game-subtitle">Ghost AI · A* & BFS Pathfinding</p>
+                </div>
+
+                <div class="ghost-parade">
+                    <div class="parade-ghost" style="--clr:#FF0000" data-name="BLINKY">
+                        <div class="mini-ghost"><div class="ghost-body"></div><div class="ghost-eyes"></div></div>
+                        <span class="parade-label">A* Chase</span>
+                    </div>
+                    <div class="parade-ghost" style="--clr:#FFB8FF" data-name="PINKY">
+                        <div class="mini-ghost"><div class="ghost-body"></div><div class="ghost-eyes"></div></div>
+                        <span class="parade-label">A* Ambush</span>
+                    </div>
+                    <div class="parade-ghost" style="--clr:#00FFFF" data-name="INKY">
+                        <div class="mini-ghost"><div class="ghost-body"></div><div class="ghost-eyes"></div></div>
+                        <span class="parade-label">BFS Flank</span>
+                    </div>
+                    <div class="parade-ghost" style="--clr:#FFB852" data-name="CLYDE">
+                        <div class="mini-ghost"><div class="ghost-body"></div><div class="ghost-eyes"></div></div>
+                        <span class="parade-label">BFS Shy</span>
+                    </div>
+                </div>
+
+                <!-- Difficulty Selector -->
+                <div class="difficulty-section">
+                    <h3 class="diff-title">SELECT DIFFICULTY</h3>
+                    <div class="difficulty-cards" id="difficulty-cards">
+                        <button class="diff-card" data-diff="easy">
+                            <span class="diff-emoji">🟢</span>
+                            <span class="diff-name">EASY</span>
+                            <ul class="diff-details">
+                                <li>5 Lives</li>
+                                <li>Slow ghosts</li>
+                                <li>Long power-ups</li>
+                                <li>Late ghost release</li>
+                            </ul>
+                        </button>
+                        <button class="diff-card selected" data-diff="medium">
+                            <span class="diff-emoji">🟡</span>
+                            <span class="diff-name">MEDIUM</span>
+                            <ul class="diff-details">
+                                <li>3 Lives</li>
+                                <li>Normal ghosts</li>
+                                <li>Standard power-ups</li>
+                                <li>Balanced release</li>
+                            </ul>
+                            <span class="diff-badge">RECOMMENDED</span>
+                        </button>
+                        <button class="diff-card" data-diff="hard">
+                            <span class="diff-emoji">🔴</span>
+                            <span class="diff-name">HARD</span>
+                            <ul class="diff-details">
+                                <li>2 Lives</li>
+                                <li>Fast ghosts</li>
+                                <li>Short power-ups</li>
+                                <li>Quick ghost release</li>
+                            </ul>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="menu-buttons">
+                    <button id="btn-play" class="btn-neon btn-primary">▶ PLAY GAME</button>
+                    <button id="btn-how" class="btn-neon btn-secondary">? HOW TO PLAY</button>
+                    <button id="btn-algo-info" class="btn-neon btn-secondary">🧠 DSA CONCEPTS</button>
+                </div>
+
+                <div class="menu-footer">
+                    <span>HIGH SCORE: <span id="menu-highscore">0</span></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========= HOW TO PLAY ========= -->
+        <div id="how-to-play" class="screen">
+            <div class="screen-inner">
+                <h2 class="screen-title">HOW TO PLAY</h2>
+                <div class="tutorial-grid">
+                    <div class="tut-card">
+                        <div class="tut-icon">🎮</div>
+                        <h3>MOVE</h3>
+                        <p>Use <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> Arrow Keys<br>or <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></p>
+                    </div>
+                    <div class="tut-card">
+                        <div class="tut-icon">●</div>
+                        <h3>EAT DOTS</h3>
+                        <p>Eat all dots to clear the level.<br>Each dot = <span class="highlight">10 pts</span></p>
+                    </div>
+                    <div class="tut-card">
+                        <div class="tut-icon pulse-icon">◉</div>
+                        <h3>POWER PELLETS</h3>
+                        <p>Grab big pulsing dots to turn ghosts <span class="highlight blue">BLUE</span> — eat them for <span class="highlight">200+ pts</span>!</p>
+                    </div>
+                    <div class="tut-card">
+                        <div class="tut-icon">🍒</div>
+                        <h3>BONUS FRUIT</h3>
+                        <p>Fruit appears at center after eating enough dots. Grab it for <span class="highlight">bonus points</span>!</p>
+                    </div>
+                    <div class="tut-card">
+                        <div class="tut-icon">👻</div>
+                        <h3>AVOID GHOSTS</h3>
+                        <p>4 ghosts use AI to hunt you!<br>Touch one = lose a <span class="highlight red">life</span></p>
+                    </div>
+                    <div class="tut-card">
+                        <div class="tut-icon">⏸</div>
+                        <h3>PAUSE</h3>
+                        <p>Press <kbd>ESC</kbd> or <kbd>P</kbd><br>to pause/resume anytime</p>
+                    </div>
+                    <div class="tut-card">
+                        <div class="tut-icon">🗺️</div>
+                        <h3>NEW MAZES</h3>
+                        <p>Every 3 levels the maze layout changes! <span class="highlight">3 unique maps</span> to master.</p>
+                    </div>
+                    <div class="tut-card">
+                        <div class="tut-icon">📊</div>
+                        <h3>AI VISUALIZER</h3>
+                        <p>Toggle path/visited-node overlays to see A* & BFS algorithms in real time!</p>
+                    </div>
+                </div>
+                <button id="btn-back-how" class="btn-neon btn-secondary">← BACK TO MENU</button>
+            </div>
+        </div>
+
+        <!-- ========= DSA CONCEPTS ========= -->
+        <div id="dsa-screen" class="screen">
+            <div class="screen-inner">
+                <h2 class="screen-title">🧠 DSA CONCEPTS</h2>
+                <div class="dsa-cards">
+                    <div class="dsa-card">
+                        <h3>A* Search Algorithm</h3>
+                        <p>Uses a <strong>Min-Heap Priority Queue</strong> ordered by <code>f(n) = g(n) + h(n)</code> where g is distance from start and h is the Manhattan distance heuristic.</p>
+                        <div class="complexity">Time: O(E log V) · Space: O(V)</div>
+                        <div class="used-by">Used by: <span style="color:#FF0000">Blinky</span>, <span style="color:#FFB8FF">Pinky</span></div>
+                    </div>
+                    <div class="dsa-card">
+                        <h3>BFS (Breadth-First Search)</h3>
+                        <p>Uses a <strong>FIFO Queue</strong> to explore all neighbours level-by-level. Guarantees shortest path on unweighted graphs.</p>
+                        <div class="complexity">Time: O(V + E) · Space: O(V)</div>
+                        <div class="used-by">Used by: <span style="color:#00FFFF">Inky</span>, <span style="color:#FFB852">Clyde</span></div>
+                    </div>
+                    <div class="dsa-card">
+                        <h3>Min-Heap (Binary Heap)</h3>
+                        <p>Array-based binary tree with <strong>O(log n) insert & extract-min</strong>. The backbone of A*'s open set.</p>
+                        <div class="complexity">Insert: O(log n) · Extract: O(log n)</div>
+                    </div>
+                    <div class="dsa-card">
+                        <h3>Graph — Implicit Adjacency</h3>
+                        <p>The 2D maze grid is treated as a graph. Each walkable cell connects to its 4 cardinal neighbours — no adjacency list allocation needed.</p>
+                        <div class="complexity">Neighbours: O(1) per cell</div>
+                    </div>
+                    <div class="dsa-card">
+                        <h3>Hash Map / Set</h3>
+                        <p>Visited nodes tracked with <strong>Set&lt;int&gt;</strong> using encoded keys <code>r × 1000 + c</code> for <strong>O(1)</strong> membership checks.</p>
+                        <div class="complexity">Lookup: O(1) average</div>
+                    </div>
+                    <div class="dsa-card">
+                        <h3>Manhattan Distance Heuristic</h3>
+                        <p><code>h(n) = |x₁ − x₂| + |y₁ − y₂|</code> — admissible and consistent for 4-directional grids, ensuring A* finds optimal paths.</p>
+                        <div class="complexity">Compute: O(1)</div>
+                    </div>
+                </div>
+                <button id="btn-back-dsa" class="btn-neon btn-secondary">← BACK TO MENU</button>
+            </div>
+        </div>
+
+        <!-- ========= GAME SCREEN ========= -->
+        <div id="game-screen" class="screen">
+            <!-- HUD -->
+            <div id="hud">
+                <div class="hud-item">
+                    <span class="hud-label">SCORE</span>
+                    <span id="score" class="hud-value score-val">0</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">HIGH</span>
+                    <span id="high-score" class="hud-value">0</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">LVL</span>
+                    <span id="level" class="hud-value">1</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">MAP</span>
+                    <span id="map-num" class="hud-value">1</span>
+                </div>
+                <div class="hud-item lives-container">
+                    <span class="hud-label">LIVES</span>
+                    <span id="lives" class="hud-value"></span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">DIFF</span>
+                    <span id="hud-diff" class="hud-value diff-easy">EASY</span>
+                </div>
+            </div>
+
+            <!-- Level Progress Bar -->
+            <div id="level-progress">
+                <div class="prog-label">
+                    <span>DOTS</span>
+                    <span id="dots-counter">0 / 0</span>
+                </div>
+                <div class="prog-bar-track">
+                    <div id="prog-bar-fill" class="prog-bar-fill" style="width:0%"></div>
+                </div>
+                <div class="prog-fruits" id="prog-fruits"></div>
+            </div>
+
+            <!-- Canvas -->
+            <div id="game-container">
+                <canvas id="gameCanvas"></canvas>
+
+                <div id="countdown-overlay" class="game-overlay hidden">
+                    <span id="countdown-text" class="countdown-num">3</span>
+                </div>
+                <div id="pause-overlay" class="game-overlay hidden">
+                    <div class="pause-box">
+                        <h2>⏸ PAUSED</h2>
+                        <p>Press ESC or P to resume</p>
+                        <div class="pause-buttons">
+                            <button id="btn-resume" class="btn-neon btn-primary">▶ RESUME</button>
+                            <button id="btn-quit" class="btn-neon btn-secondary">✕ QUIT</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="level-overlay" class="game-overlay hidden">
+                    <div class="level-box">
+                        <h2 id="level-text">LEVEL 2</h2>
+                        <p id="level-subtext">GET READY!</p>
+                        <div id="level-badges" class="level-badges"></div>
+                    </div>
+                </div>
+                <div id="gameover-overlay" class="game-overlay hidden">
+                    <div class="gameover-box">
+                        <h2>GAME OVER</h2>
+                        <div class="go-score">
+                            <span class="go-label">FINAL SCORE</span>
+                            <span id="final-score" class="go-num">0</span>
+                        </div>
+                        <div class="go-stats">
+                            <span>Level reached: <span id="go-level">1</span></span>
+                            <span>Ghosts eaten: <span id="go-ghosts">0</span></span>
+                        </div>
+                        <div class="go-buttons">
+                            <button id="btn-retry" class="btn-neon btn-primary">↻ PLAY AGAIN</button>
+                            <button id="btn-menu" class="btn-neon btn-secondary">⌂ MAIN MENU</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Algo Panel -->
+            <div id="algo-panel">
+                <div class="algo-header">
+                    <h3>🧠 LIVE AI</h3>
+                    <div id="algo-toggles">
+                        <label class="toggle-label">
+                            <input type="checkbox" id="toggle-paths" checked>
+                            <span class="toggle-slider"></span>
+                            Paths
+                        </label>
+                        <label class="toggle-label">
+                            <input type="checkbox" id="toggle-visited">
+                            <span class="toggle-slider"></span>
+                            Visited
+                        </label>
+                    </div>
+                </div>
+                <div id="algo-stats">
+                    <div class="algo-stat"><span class="ghost-dot" style="background:#FF0000"></span><span class="algo-name">Blinky <span class="algo-tag">A*</span></span><span id="stat-blinky" class="algo-val">—</span></div>
+                    <div class="algo-stat"><span class="ghost-dot" style="background:#FFB8FF"></span><span class="algo-name">Pinky <span class="algo-tag">A*</span></span><span id="stat-pinky" class="algo-val">—</span></div>
+                    <div class="algo-stat"><span class="ghost-dot" style="background:#00FFFF"></span><span class="algo-name">Inky <span class="algo-tag">BFS</span></span><span id="stat-inky" class="algo-val">—</span></div>
+                    <div class="algo-stat"><span class="ghost-dot" style="background:#FFB852"></span><span class="algo-name">Clyde <span class="algo-tag">BFS</span></span><span id="stat-clyde" class="algo-val">—</span></div>
+                </div>
+            </div>
+
+            <!-- Mobile D-Pad -->
+            <div id="mobile-controls">
+                <button class="d-btn" data-dir="up">▲</button>
+                <div class="d-row">
+                    <button class="d-btn" data-dir="left">◄</button>
+                    <button class="d-btn d-center" disabled>●</button>
+                    <button class="d-btn" data-dir="right">►</button>
+                </div>
+                <button class="d-btn" data-dir="down">▼</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="pathfinding.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
